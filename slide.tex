@@ -1,150 +1,406 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% A Beamer template for HKUST                   %
-% Based on THU beamer theme                          %
-% Author: Yuxuan HU                                  %
-% Date: Aug 2024                                    %
-% LPPL Licensed.                                     %
+% WEAVE OSDI'26 presentation
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\documentclass[serif, aspectratio=169]{beamer}
-%\documentclass[serif]{beamer}  % for 4:3 ratio
-\usepackage[T1]{fontenc} 
-\usepackage{fourier} % see "http://faq.ktug.org/wiki/uploads/MathFonts.pdf" for other options
-\usepackage{hyperref}
-\usepackage{latexsym,amsmath,xcolor,multicol,booktabs,calligra}
-\usepackage{graphicx,pstricks,listings,stackengine}
-\usepackage{lipsum}
+\documentclass[aspectratio=169]{beamer}
 
-\author{Your Name}
-\title{Your Main Title}
-\subtitle{Your Subtitle}
-\institute{
-   @connect.hkust-gz.edu.cn \\
-    Urban Governance and Design Thrust, Society Hub \\
-    The Hong Kong University of Science and Technology \\
-}
-\date{\small \today}
+\usepackage[T1]{fontenc}
+\usepackage{fourier}
+\usepackage{hyperref}
+\usepackage{amsmath,xcolor,booktabs,array}
+\usepackage{graphicx}
+\usepackage{tikz}
 \usepackage{HKUSTstyle}
 
-% defs
-\def\cmd#1{\texttt{\color{red}\footnotesize $\backslash$#1}}
-\def\env#1{\texttt{\color{blue}\footnotesize #1}}
-% set colors
+\usefonttheme{serif}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
 \definecolor{hkustyellow}{RGB}{167, 131, 55}
 \definecolor{hkustblue}{RGB}{0, 56, 116}
 \definecolor{hkustred}{RGB}{209, 51, 59}
+\definecolor{weavegreen}{RGB}{28, 125, 84}
 
+\setbeamertemplate{navigation symbols}{}
+\setbeamerfont{itemize/enumerate body}{size=\large}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamerfont{block body}{size=\large}
+\setbeamerfont{block title}{size=\large}
 
-\lstset{
-    basicstyle=\ttfamily\small,
-    keywordstyle=\bfseries\color{deepblue},
-    emphstyle=\ttfamily\color{deepred},    % Custom highlighting style
-    stringstyle=\color{deepgreen},
-    numbers=left,
-    numberstyle=\small\color{halfgray},
-    rulesepcolor=\color{red!20!green!20!blue!20},
-    frame=shadowbox,
+\newcommand{\weave}{\textsc{Weave}}
+\newcommand{\takeaway}[1]{\vspace{0.2em}\textcolor{hkustblue}{\large\bfseries #1}}
+\newcommand{\smallsource}[1]{\vspace{0.2em}{\tiny\color{gray}#1}}
+\newcommand{\phasebox}[4]{
+    \node[draw=#3, fill=#4, rounded corners=2pt, minimum width=2.75cm, minimum height=0.95cm, align=center, font=\small] (#1) {#2};
 }
 
-%- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- 
+\title[\weave]{\weave: Efficient Co-Scheduling for Disaggregated RL Post-Training}
+\author{\texorpdfstring{Tianyuan Wu, Lunxi Cao, Yining Wei, Wei Gao, Yuheng Zhao, Dakai An, Shaopan Xiong, Zhiqiang Lv, Ju Huang, Siran Yang, Yinghao Yu, Jiamang Wang, Lin Qu, Wei Wang}{Tianyuan Wu, Lunxi Cao, Yining Wei, Wei Gao, Yuheng Zhao, Dakai An, Shaopan Xiong, Zhiqiang Lv, Ju Huang, Siran Yang, Yinghao Yu, Jiamang Wang, Lin Qu, Wei Wang}}
+\institute{Hong Kong University of Science and Technology \quad UIUC \quad Alibaba Group}
+\date{}
+
 \begin{document}
 
 \begin{frame}
-    \titlepage
-    \vspace*{-0.6cm}
-    \begin{figure}[htpb]
-        \begin{center}
-            \includegraphics[keepaspectratio, scale=0.02]{pic/UST.png}
-        \end{center}
-    \end{figure}
-\end{frame}
-
-\begin{frame}    
-\tableofcontents[sectionstyle=show,
-subsectionstyle=show/shaded/hide,
-subsubsectionstyle=show/shaded/hide]
-\end{frame}
-
-% Introduction --- --- --- --- --- --- --- --- --- --- --- --- 
-
-\section{Introduction}
-\begin{frame}{Background and Motivation}
-	\frametitle<presentation>{Background and Motivation}
-	\begin{block}{Why to give a presentation:}
-		\begin{itemize}
-			\item show the main arguments and results of your work
-			\item produce interest to read the full paper/report
-			\item goal: be educational and also entertaining
-		\end{itemize}
-	\end{block}
-	\begin{block}{Advantages of using \LaTeX ~with the beamer package:}
-		\begin{itemize}
-			\item very easy if the report is already written in \LaTeX
-			\item different themes which are usable in practice
-			\item possibility to create handouts using \emph{beamerarticle}
-		\end{itemize}
-	\end{block}
-\end{frame}
-
-\begin{frame}{Research question}
-
-   this is a Research question.
-
-\end{frame}
-
-% Literature Review --- --- --- --- --- --- --- --- --- --- --- 
-\section{Literature Review}
-\begin{frame}{Research gap}
-
-   this is a Literature gap.
-
-\end{frame}
-
-\begin{frame}{Research question}
-
-   this is a Literature Review.
-
-\end{frame}
-
-% Methods --- --- --- --- --- --- --- --- --- --- --- 
-\section{Methods}
-\begin{frame}{Title}
-    \begin{itemize}
-        \item different themes which are usable in practice
-    \end{itemize}
-\end{frame}
-
-\begin{frame}
-	\frametitle<presentation>{Figures}
-	\begin{figure}
-		\centering
-			\includegraphics[height=5cm]{pic/UST.png}
-		\caption{Logo of the university.}
-		\label{fig:unilogo}
-	\end{figure}
-\end{frame}
-
-
-% Results --- --- --- --- --- --- --- --- --- --- --- 
-\section{Results}
-\begin{frame}
-    \begin{itemize}
-        \item different themes
-        \item different themes
-        \item different themes
-        \item different themes
-    \end{itemize}
-\end{frame}
-
-
-% --- Thank you slide ---
-\begin{frame}
 \begin{center}
-{ Thank you for listening !}
-\vspace{1cm}
+    \vspace{0.05cm}
+    \begin{beamercolorbox}[wd=0.92\linewidth,sep=0.35cm,center,rounded=true]{title}
+        {\LARGE\bfseries \weave: Efficient Co-Scheduling for\\[0.25em] Disaggregated RL Post-Training}
+    \end{beamercolorbox}
 
-Your Name \\[1em]
-@connect.hkust-gz.edu.cn 
+    \vspace{0.35cm}
+    {\scriptsize
+    Tianyuan Wu$^\dagger$, Lunxi Cao$^\dagger$, Yining Wei$^\ddagger$, Wei Gao$^\dagger$, Yuheng Zhao$^\dagger$,\\
+    Dakai An$^\dagger$, Shaopan Xiong$^\S$, Zhiqiang Lv$^\S$, Ju Huang$^\S$, Siran Yang$^\S$,\\
+    Yinghao Yu$^\S$, Jiamang Wang$^\S$, Lin Qu$^\S$, Wei Wang$^\dagger$}
+
+    \vspace{0.45cm}
+    {\small
+    $^\dagger$Hong Kong University of Science and Technology \quad
+    $^\ddagger$UIUC \quad
+    $^\S$Alibaba Group}
+
+    \vspace{0.55cm}
+    \begin{tabular}{ccc}
+        \includegraphics[height=0.78cm,keepaspectratio]{pic/UST.png} &
+        \includegraphics[height=0.73cm,keepaspectratio]{pic/uiuc_block_i.png} &
+        \includegraphics[height=0.62cm,keepaspectratio]{pic/alibaba_logo.png}
+    \end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{RL Post-Training: Three Dependent Phases}
+\begin{columns}[T,onlytextwidth]
+    \column{0.31\linewidth}
+    \begin{block}{Rollout}
+    \footnotesize
+    Run \textit{inference} with the current policy LLM to interact with the Env and collect trajectories.
+
+    \vspace{0.25em}
+    \textbf{Serving-like:} HBM bandwidth bound by KV-cache I/O.
+    \end{block}
+    \column{0.31\linewidth}
+    \begin{block}{Training}
+    \footnotesize
+    Use fresh trajectories to learn and update the current policy.
+
+    \vspace{0.25em}
+    \textbf{Pre-training-like:} compute- heavy forward/backward passes on compute-optimized GPUs.
+    \end{block}
+    \column{0.31\linewidth}
+    \begin{block}{Parameter Sync}
+    \footnotesize
+    Publish updated weights to rollout workers.
+
+    \vspace{0.25em}
+    \textbf{On-policy barrier:} the next rollout must use the new model.
+    \end{block}
+\end{columns}
+
+\vspace{0.42cm}
+\begin{center}
+\begin{tikzpicture}[
+    loopstep/.style={draw=hkustblue, fill=hkustblue!8, rounded corners=2pt, minimum width=2.55cm, minimum height=0.68cm, align=center, font=\small},
+    arr/.style={-{Latex[length=2.4mm]}, thick, draw=hkustblue}
+]
+    \node[loopstep,font=\footnotesize] (rollout) at (-4.55,0) {Rollout\\ (\textit{Mem. bound})};
+    \node[loopstep,font=\footnotesize] (train) at (0,0) {Training\\ (\textit{Comp. bound})};
+    \node[loopstep,,font=\footnotesize,minimum width=3.05cm] (sync) at (4.55,0) {Parameter Sync\\ (\textit{Comm. bound})};
+
+    \draw[arr] (rollout) -- node[above,font=\footnotesize,fill=white,inner sep=1pt] {trajectories} (train);
+    \draw[arr] (train) -- node[above,font=\footnotesize,fill=white,inner sep=1pt] {new weights} (sync);
+    \draw[arr] (sync.south) .. controls +(0,-0.55) and +(0,-0.55) .. node[below,font=\small,fill=none,inner sep=1pt] {next on-policy iteration} (rollout.south);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Deployment Shift: From Co-Located to Disaggregated}
+\begin{columns}[T,onlytextwidth]
+    \column{0.46\linewidth}
+    {\large\bfseries\textcolor{hkustblue}{Traditional co-location}}
+    \vspace{0.15cm}
+
+    {\footnotesize
+    Systems such as veRL~[1] run rollout and training on the same
+    compute-optimized GPU pool.\\
+    \textbf{\textit{Best Performance, but expensive.}}}
+
+    \column{0.50\linewidth}
+    {\large\bfseries\textcolor{hkustblue}{Cost-effective disaggregation}}
+    \vspace{0.15cm}
+
+    {\footnotesize
+    Emerging systems like AReaL~[2], StreamRL~[3], and SeamlessFlow~[4] split phases
+    across \textit{purpose-built} pools. E.g., H20 for rollout, H800 for training.\\
+    \textbf{\textit{Good Performance, cost-effective.}}}
+\end{columns}
+
+\vspace{1.2cm}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+    \toprule
+    GPU & Compute TFLOPS & HBM GB & HBM TB/s & Cost \$/h \\
+    \midrule
+    H20 & 148 & \textbf{96} & \textbf{4.0} & \textbf{1.85} \\
+    H800 & \textbf{989.5} & 80 & 3.35 & 5.28 \\
+    \bottomrule
+\end{tabular}
+
+\vspace{0.8cm}
+\begin{minipage}{0.97\linewidth}
+{\fontsize{6.7pt}{7.1pt}\selectfont\raggedright
+[1] Sheng et al., ``HybridFlow: A Flexible and Efficient RLHF Framework'', EuroSys'25.\par
+[2] Fu et al., ``AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning'', arXiv'25.\par
+[3] Zhong et al., ``StreamRL: Scalable, Heterogeneous, and Elastic RL for LLMs with Disaggregated Stream Generation'', arXiv'25.\par
+[4] Wang et al., ``SeamlessFlow: A Trainer Agent Isolation RL Framework Achieving Bubble-Free Pipelines via Tag Scheduling'', arXiv'25.\par}
+\end{minipage}
+\end{center}
+\end{frame}
+
+\begin{frame}{Problem: Two Deployment Choices, Two Sources of Under-utilization}
+\begin{columns}[T,onlytextwidth]
+    \column{0.48\linewidth}
+    {\large\bfseries\textcolor{hkustblue}{Co-located GPUs}}
+    \vspace{1.5em}
+    \begin{center}
+    \resizebox{0.96\linewidth}{!}{%
+    \begin{tikzpicture}[x=0.85cm,y=0.7cm]
+        \node[font=\scriptsize] at (-0.45,0.28) {H800};
+        \draw[fill=hkustyellow!12,draw=hkustyellow] (0,0) rectangle (4.2,0.55);
+        \draw[fill=hkustblue!35,draw=hkustblue] (4.2,0) rectangle (6,0.55);
+        \node[font=\scriptsize] at (2.1,0.28) {rollout};
+        \node[font=\scriptsize] at (5.1,0.28) {training};
+        \node[font=\scriptsize,align=center,text width=5.8cm] at (3,-0.55) {expensive H800s used for both phases, serving-like rollout has \textbf{\textit{low compute utilization}}};
+    \end{tikzpicture}
+    }
+    \end{center}
+    {\footnotesize
+    \begin{itemize}
+        \footnotesize
+        \item Compute-heavy training fits H800s.
+        \item serving-like, bandwidth-heavy rollout does NOT.
+        \item Result: expensive H800s spend long periods on the wrong workload.
+    \end{itemize}
+    }
+
+    \column{0.48\linewidth}
+    {\large\bfseries\textcolor{hkustblue}{Disaggregated GPUs}}
+    \vspace{0.25em}
+    \begin{center}
+    \resizebox{0.96\linewidth}{!}{%
+    \begin{tikzpicture}[x=0.85cm,y=0.7cm]
+        \node[font=\scriptsize] at (-0.45,1.0) {H20};
+        \node[font=\scriptsize] at (-0.45,0.25) {H800};
+        \draw[fill=hkustyellow!35,draw=hkustyellow] (0,0.78) rectangle (4.2,1.22);
+        \draw[fill=gray!15,draw=gray] (4.2,0.78) rectangle (6,1.22);
+        \draw[fill=gray!15,draw=gray] (0,0.03) rectangle (4.2,0.47);
+        \draw[fill=hkustblue!35,draw=hkustblue] (4.2,0.03) rectangle (6,0.47);
+        \node[font=\scriptsize] at (2.1,1.0) {rollout};
+        \node[font=\scriptsize] at (5.1,1.0) {idle};
+        \node[font=\scriptsize] at (2.1,0.25) {idle};
+        \node[font=\scriptsize] at (5.1,0.25) {training};
+        \node[font=\scriptsize,align=center,text width=5.8cm] at (3,-0.55) {hardware matches phases, but the on-policy nature creates \textbf{\textit{dependency bubbles}}};
+    \end{tikzpicture}
+    }
+    \end{center}
+    {\footnotesize
+    \begin{itemize}
+        \footnotesize
+        \item Rollout can use cheaper inference GPUs.
+        \item Training can stay on compute GPUs.
+        \item Result: on-policy barriers leave one pool waiting for the other.
+    \end{itemize}
+    }
+\end{columns}
+\end{frame}
+
+\begin{frame}{Key Insight: Fill Idle Bubbles with Other Jobs' Active Phases}
+\begin{columns}[T,onlytextwidth]
+    \column{0.54\linewidth}
+    \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{pic/figures/core_insight.pdf}
+
+    \column{0.42\linewidth}
+    \vspace{0.12cm}
+    {\large\bfseries\textcolor{hkustblue}{A single job has unavoidable dependency bubbles.}\\[0.28em]
+    \large\bfseries\textcolor{weavegreen}{A cluster has other jobs ready.}}
+    \vspace{0.28cm}
+
+    {\footnotesize\linespread{0.96}\selectfont
+    \textcolor{hkustblue}{\textbullet}\quad Many RL jobs co-exist in production (e.g., parameter tuning, or multiple tenants).\par
+    \vspace{0.22cm}
+    \textcolor{hkustblue}{\textbullet}\quad Opportunity of job weaving: Co-schedule such jobs on disaggregated clusters, fill one job's bubble with another job's active phase.\par}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\weave's Key Insight: Co-Execution Groups}
+\begin{columns}[T,onlytextwidth]
+    \column{0.49\linewidth}
+    \begin{block}{Single job view}
+    A dependency bubble looks unavoidable: one phase waits for the other phase to finish.
+    \end{block}
+    \column{0.49\linewidth}
+    \begin{block}{Cluster view}
+    That same bubble is an opportunity: another job can use the idle pool.
+    \end{block}
+\end{columns}
+\vspace{0.45em}
+\begin{center}
+\large
+Group = jobs + rollout resources + training resources + cached actor state
+\end{center}
+\vspace{0.45em}
+\takeaway{A group is the unit where one job's bubble is consumed by another job.}
+\end{frame}
+
+\begin{frame}{System Architecture}
+\begin{columns}[c,onlytextwidth]
+    \column{0.62\linewidth}
+    \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{pic/figures/sys_overview.pdf}
+    \column{0.34\linewidth}
+    \begin{itemize}
+        \item Global scheduler places jobs into groups.
+        \item Group scheduler runs phase-level orchestration.
+        \item Runtime exposes rollout, train, sync, and migration controls.
+        \item Cross-cluster sync keeps rollout weights fresh.
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Inter-Group Scheduler: Where Should a New Job Go?}
+\begin{columns}[c,onlytextwidth]
+    \column{0.55\linewidth}
+    \includegraphics[width=\linewidth]{pic/figures/placement_strategy.pdf}
+    \column{0.41\linewidth}
+    \begin{enumerate}
+        \item Try placing the job into existing groups.
+        \item Reject placements that violate memory or SLO constraints.
+        \item Pick the placement with minimum marginal provisioning cost.
+        \item Create a new group only if needed.
+    \end{enumerate}
+    \vspace{0.3em}
+    \takeaway{Admission control is conservative by design.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What Makes a Good Group?}
+\begin{columns}[c,onlytextwidth]
+    \column{0.58\linewidth}
+    \includegraphics[width=\linewidth]{pic/figures/cluster_status.pdf}
+    \column{0.38\linewidth}
+    \begin{itemize}
+        \item Under-utilized groups still have usable bubbles.
+        \item Full groups are saturated: no free bubble capacity remains.
+        \item Overloaded groups would force waiting and violate SLOs.
+    \end{itemize}
+    \vspace{0.3em}
+    \takeaway{\weave{} only inserts jobs where bubbles can absorb them.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Intra-Group Scheduler: Round-Robin Meta-Iterations}
+\begin{columns}[c,onlytextwidth]
+    \column{0.57\linewidth}
+    \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{pic/figures/case1-new.pdf}
+    \column{0.39\linewidth}
+    \begin{itemize}
+        \item Each job executes rollout and training once per cycle.
+        \item Jobs alternate phases across the two GPU pools.
+        \item The paper proves round-robin maximizes utilization for non-overloaded groups.
+        \item Simple simulation of one cycle is enough for SLO checks.
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Handling Long-Tail Rollouts}
+\begin{columns}[c,onlytextwidth]
+    \column{0.54\linewidth}
+    \includegraphics[width=\linewidth]{pic/figures/migration.pdf}
+    \column{0.42\linewidth}
+    \begin{itemize}
+        \item Rollout response lengths are long-tailed.
+        \item A few unfinished requests can hold many GPUs.
+        \item \weave{} migrates remaining long-tail responses to a small GPU subset.
+        \item Freed GPUs can start the next job's rollout early.
+    \end{itemize}
+    \vspace{0.3em}
+    \takeaway{Migration turns tail slack back into useful work.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Making Fine-Grained Switching Practical}
+\begin{columns}[c,onlytextwidth]
+    \column{0.47\linewidth}
+    \includegraphics[width=\linewidth]{pic/figures/cold_warm_times.pdf}
+    \column{0.49\linewidth}
+    \begin{itemize}
+        \item Cold starts can erase the gains from co-scheduling.
+        \item \weave{} keeps model and optimizer state resident in host DRAM.
+        \item Warm starts reduce switching latency by up to $71.5\times$.
+        \item Group size is limited by node memory residency.
+    \end{itemize}
+    \vspace{0.3em}
+    \takeaway{Fast context switching is a requirement, not an optimization detail.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Avoiding a New Bubble: Model Synchronization}
+\begin{columns}[c,onlytextwidth]
+    \column{0.55\linewidth}
+    \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{pic/figures/disagg_model_update.pdf}
+    \column{0.41\linewidth}
+    \begin{itemize}
+        \item Training updates must reach rollout workers every iteration.
+        \item Cross-cluster bandwidth is slower than intra-cluster fabric.
+        \item \weave{} sends one copy across clusters, then broadcasts locally.
+        \item This keeps synchronization from dominating the schedule.
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Evaluation: Does Co-Scheduling Pay Off?}
+\begin{columns}[c,onlytextwidth]
+    \column{0.54\linewidth}
+    \includegraphics[width=\linewidth, trim=0 10 0 30, clip]{pic/figures/wild_time_cost.pdf}
+    \column{0.42\linewidth}
+    \begin{block}{Production-scale trace replay}
+    \begin{itemize}
+        \item 328 H20 GPUs for rollout.
+        \item 328 H800 GPUs for training.
+        \item Two-week production workload.
+    \end{itemize}
+    \end{block}
+    \begin{block}{Headline results}
+    \begin{itemize}
+        \item $1.84\times$ lower cost than Solo-D.
+        \item $1.38\times$ lower cost than veRL.
+        \item 100\% SLO attainment.
+    \end{itemize}
+    \end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What To Remember}
+\begin{enumerate}
+    \item Disaggregating rollout and training matches hardware to phase behavior, but synchronous on-policy RL creates dependency bubbles.
+    \item \weave{} reclaims those bubbles by grouping jobs and alternating their phases with a round-robin intra-group scheduler.
+    \item Practical co-scheduling needs more than a scheduling rule: warm starts, long-tail migration, and topology-aware sync keep overheads from becoming new bubbles.
+\end{enumerate}
+\vspace{0.8em}
+\begin{center}
+\takeaway{\weave{} is a cluster scheduler for making disaggregated RL post-training economical.}
+\end{center}
+\end{frame}
+
+\begin{frame}{Q\&A}
+\begin{center}
+{\Huge Thank you}
+
+\vspace{1.2em}
+{\Large Questions?}
+
+\vspace{1.0em}
+{\small Paper: \href{https://cse.hkust.edu.hk/~weiwa/papers/weave-osdi26.pdf}{cse.hkust.edu.hk/\textasciitilde weiwa/papers/weave-osdi26.pdf}}
 \end{center}
 \end{frame}
 
