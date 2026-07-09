@@ -60,12 +60,19 @@
     $^\ddagger$UIUC \quad
     $^\S$Alibaba Group}
 
-    \vspace{0.55cm}
-    \begin{tabular}{ccc}
-        \includegraphics[height=0.82cm,keepaspectratio]{pic/UST.png} &
-        \includegraphics[height=0.73cm,keepaspectratio]{pic/uiuc_block_i.png} &
-        \includegraphics[height=0.62cm,keepaspectratio]{pic/alibaba_logo.png}
-    \end{tabular}
+    \vspace{0.45cm}
+    \begin{columns}[c,onlytextwidth]
+        \column{0.58\linewidth}
+        \centering
+        \begin{tabular}{ccc}
+            \includegraphics[height=0.82cm,keepaspectratio]{pic/UST.png} &
+            \includegraphics[height=0.73cm,keepaspectratio]{pic/uiuc_block_i.png} &
+            \includegraphics[height=0.62cm,keepaspectratio]{pic/alibaba_logo.png}
+        \end{tabular}
+        \column{0.34\linewidth}
+        \raggedleft
+        \includegraphics[height=1cm,keepaspectratio]{pic/roll.jpeg}\hspace*{1.50cm}
+    \end{columns}
 \end{center}
 \end{frame}
 
@@ -120,22 +127,22 @@
     {\large\bfseries\textcolor{hkustblue}{Traditional co-location}}
     \vspace{0.15cm}
 
-    {\footnotesize
+    {\small
     Systems such as veRL~[1] run rollout and training on the same
-    compute-optimized GPU pool.\\
+    compute-optimized GPU pool (e.g., H800s).\\
     \textbf{\textit{Best Performance, but expensive.}}}
 
     \column{0.50\linewidth}
     {\large\bfseries\textcolor{hkustblue}{Cost-effective disaggregation}}
     \vspace{0.15cm}
 
-    {\footnotesize
+    {\small
     Emerging systems like AReaL~[2], StreamRL~[3], and SeamlessFlow~[4] split phases
     across \textit{purpose-built} pools. E.g., H20 for rollout, H800 for training.\\
     \textbf{\textit{Good Performance, cost-effective.}}}
 \end{columns}
 
-\vspace{1.2cm}
+\vspace{0.8cm}
 \begin{center}
 \scriptsize
 \setlength{\tabcolsep}{5pt}
@@ -176,11 +183,11 @@
     \end{tikzpicture}
     }
     \end{center}
-    {\footnotesize
+    {\small
     \begin{itemize}
-        \footnotesize
+        \small
         \item Compute-heavy training fits H800s.
-        \item Serving-like, mem bound rollout does NOT.
+        \item Serving-like, mem bound rollout underutilizes compute.
         \item Result: expensive H800s spend long periods on the wrong workload.
     \end{itemize}
     }
@@ -205,9 +212,9 @@
     \end{tikzpicture}
     }
     \end{center}
-    {\footnotesize
+    {\small
     \begin{itemize}
-        \footnotesize
+        \small
         \item Rollout can use cheaper inference GPUs.
         \item Training can stay on compute GPUs.
         \item Result: on-policy barriers leave one pool waiting for the other.
@@ -222,13 +229,13 @@
     \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{pic/figures/core_insight.pdf}
 
     \column{0.42\linewidth}
-    \vspace{0.12cm}
+    \vspace{0.06cm}
     {\large\bfseries\textcolor{hkustblue}{A single job has unavoidable dependency bubbles.}\\[0.28em]
     \large\bfseries\textcolor{weavegreen}{A cluster has other jobs ready.}}
     \vspace{0.28cm}
 
-    {\footnotesize\linespread{0.96}\selectfont
-    \textcolor{hkustblue}{\textbullet}\quad Many RL jobs co-exist in production (e.g., parameter tuning, or multiple tenants).\par
+    {\small\linespread{0.96}\selectfont
+    \textcolor{hkustblue}{\textbullet}\quad Many RL jobs co-exist in production (e.g., parameter tuning, multi-tenant).\par
     \vspace{0.22cm}
     \textcolor{hkustblue}{\textbullet}\quad Opportunity of job weaving: Co-schedule such jobs on disaggregated clusters, fill one job's bubble with another job's active phase.\par}
 \end{columns}
@@ -237,19 +244,19 @@
 \begin{frame}{Challenges}
     \begin{columns}[T,onlytextwidth]
     \column{0.31\linewidth}
-    \begin{block}{Workload Heterogeneity \& Intractable Scheduling}
+    \begin{block}{C1: Job Heterogeneity \& Intractable Scheduling}
     \footnotesize
     \textcolor{hkustblue}{\textbullet}\quad A bad job placement will slowdown the entire group, while finding the optimal is NP-hard.\\
     \textcolor{hkustblue}{\textbullet}\quad Deciding the phase execution order is also intractable, 
     \end{block}
     \column{0.31\linewidth}
-    \begin{block}{Stochastic Runtime \& Skewness Bubbles}
+    \begin{block}{C2: Stochastic Runtime \& Skewness Bubbles}
     \footnotesize
     \textcolor{hkustblue}{\textbullet}\quad RL phase durations are unpredictable and decided by the longest rollout response.\\
     \textcolor{hkustblue}{\textbullet}\quad Long-tail rollout distribution leads to skewness bubbles.
     \end{block}
     \column{0.31\linewidth}
-    \begin{block}{Context Switching \& Memory Residency}
+    \begin{block}{C3: Context Switching \& Memory Residency}
     \footnotesize
     \textcolor{hkustblue}{\textbullet}\quad Cold start with model loading and control plane (e.g., NCCL) initialization is extremely slow.\\
     \textcolor{hkustblue}{\textbullet}\quad Warm start with cached states requires more host memory.
@@ -280,140 +287,305 @@
 
 \end{frame}
 
-\begin{frame}{\weave's Key Abstraction: Co-Execution Groups}
+\begin{frame}{Key Abstraction: Co-Execution Groups}
 \begin{columns}[T,onlytextwidth]
-    \column{0.49\linewidth}
-    \begin{block}{Single job view}
-    A dependency bubble looks unavoidable: one phase waits for the other phase to finish.
-    \end{block}
-    \column{0.49\linewidth}
-    \begin{block}{Cluster view}
-    That same bubble is an opportunity: another job can use the idle pool.
-    \end{block}
+    \column{0.44\linewidth}
+    {\large\bfseries\textcolor{hkustblue}{What makes a group?}}
+    \vspace{0.12cm}
+
+    {\small
+    A small set of \textcolor{hkustblue}{\textbf{jobs}} that share a  \textcolor{hkustblue}{\textbf{rollout pool}}, a
+    \textcolor{hkustblue}{\textbf{training pool}},  \textcolor{hkustblue}{\textbf{pinned placements}}, and  \textcolor{hkustblue}{\textbf{cached actor
+    states}}.}
+
+    \column{0.53\linewidth}
+    {\large\bfseries\textcolor{hkustblue}{Why this abstraction?}}
+    \vspace{0.06cm}
+
+    {\small
+    \setlength{\leftmargini}{1.15em}
+    \setlength{\labelsep}{0.35em}
+    \begin{itemize}
+        \small
+        \setlength{\itemsep}{0.06em}
+        \item \textbf{Decompose NP-hard global scheduling into two subgoals (C1):}\\
+        \textit{inter-group:} which group should a new job join?\\
+        \textit{intra-group:} phase execution order in a group?
+        \item \textbf{Enable warm start (C3):} pinned placements keep actor state cached on group nodes' main memory.
+    \end{itemize}
+    }
 \end{columns}
-\vspace{0.45em}
-\begin{center}
-\large
-Group = jobs + rollout resources + training resources + cached actor state
-\end{center}
-\vspace{0.45em}
-\takeaway{A group is the unit where one job's bubble is consumed by another job.}
+
+\vspace{-1cm}
+{\large\bfseries\textcolor{hkustblue}{Group example}}
+\vspace{0.06cm}
+
+{\footnotesize
+\setlength{\tabcolsep}{0pt}
+\begin{tabular}{@{}p{0.20\linewidth}@{\hspace{0.04\linewidth}}p{0.70\linewidth}@{}}
+    jobs & $G_2=\{C,D\}$ \\
+    rollout pool nodes & $\{\texttt{roll-1},\texttt{roll-2}\}$ \\
+    training pool nodes & $\{\texttt{train-1}\}$ \\
+    pinned placements &
+    \begin{tabular}[t]{@{}l@{}}
+        $C\!\rightarrow\!(\texttt{roll-1},\texttt{train-1})$ \\
+        $D\!\rightarrow\!(\texttt{roll-2},\texttt{train-1})$
+    \end{tabular} \\
+    cached state & actor/model state on pinned nodes
+\end{tabular}
+}
 \end{frame}
 
 \begin{frame}{Preliminary: What Makes a Good Group?}
-\begin{columns}[c,onlytextwidth]
-    \column{0.58\linewidth}
-    \includegraphics[width=\linewidth]{pic/figures/cluster_status.pdf}
-    \column{0.38\linewidth}
+\vspace{0.08cm}
+{\small
+\textbf{Goal}: Given a \textit{user-specified maximum acceptable slowdown} as the SLO
+($T_{\text{co-exec}} \le \text{SLO}\times T_{\text{solo}}$), \weave{} minimizes dependency
+bubbles to reduce waste and cost while satisfying that SLO.}
+
+\vspace{0.20cm}
+\begin{columns}[T,onlytextwidth]
+    \column{0.56\linewidth}
+    \includegraphics[width=\linewidth,height=0.52\textheight,keepaspectratio]{pic/figures/cluster_status.pdf}
+
+    \column{0.40\linewidth}
+    {\large\bfseries\textcolor{hkustblue}{Group states}}
+    \vspace{0.12cm}
+
+    {\footnotesize
     \begin{itemize}
-        \item Under-utilized groups still have usable bubbles.
-        \item Full groups are saturated: no free bubble capacity remains.
-        \item Overloaded groups would force waiting and may violate job SLOs.
+        \small
+        \setlength{\itemsep}{0.18em}
+        \item \textbf{Under-utilized:} slack remains; bubbles can absorb work.
+        \item \textbf{Full:} useful slack is exhausted.
+        \item \textbf{Over-saturated:} demand $\ge$ natural cycle; SLOs can fail.
     \end{itemize}
-    \vspace{0.3em}
-    \takeaway{\weave{} only inserts jobs where bubbles can absorb them.}
+    }
+
+    \vspace{0.12cm}
+    {\small
+    \textbf{Admission rule}: only try groups with unsaturated dependency bubbles.}
 \end{columns}
+\vspace{0.08cm}
+{\large\bfseries\textcolor{hkustblue}{\weave{} places new jobs into under-utilized groups and avoids over-saturation.}}
 \end{frame}
 
 \begin{frame}{Inter-Group Scheduler: Where Should a New Job Go?}
-\begin{columns}[c,onlytextwidth]
-    \column{0.55\linewidth}
-    \includegraphics[width=\linewidth]{pic/figures/placement_strategy.pdf}
-    \column{0.41\linewidth}
+\begin{columns}[T,onlytextwidth]
+    \column{0.51\linewidth}
+    \vspace{1cm}
+    \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{pic/figures/placement_strategy.pdf}
+
+    \column{0.45\linewidth}
+    {\large\bfseries\textcolor{hkustblue}{Search candidates}}
+    \vspace{0.12cm}
+
+    {\small
+    For each arriving job, \weave{} scans existing groups and tries:
     \begin{enumerate}
-        \item Try placing the job into existing groups.
-        \item Reject placements that violate memory or SLO constraints.
-        \item Pick the placement with minimum marginal provisioning cost.
-        \item Create a new group only if needed.
+        \small
+        \setlength{\itemsep}{0.12em}
+        \item \textbf{Direct packing:} reuse current pools.
+        \item \textbf{Rollout scaling:} add rollout GPUs when inference is the bottleneck.
+        \item \textbf{New group:} isolated fallback.
     \end{enumerate}
-    \vspace{0.3em}
-    \takeaway{Admission control is conservative by design.}
+    }
+
+    \vspace{0.08cm}
+    {\small
+    \textbf{Why rollout scaling?} Rollout is commonly the bottleneck;
+    rollout GPUs are cheaper; training-parallelism changes are expensive.}
+
+    \vspace{0.12cm}
+    {\small
+    \textbf{Goal:} find the lowest marginal cost placement within SLO\&memory residency.}
 \end{columns}
 \end{frame}
-
-
 
 \begin{frame}{Intra-Group Scheduler: Round-Robin Meta-Iterations}
-\begin{columns}[c,onlytextwidth]
-    \column{0.57\linewidth}
-    \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{pic/figures/case1-new.pdf}
-    \column{0.39\linewidth}
-    \begin{itemize}
-        \item Each job executes rollout and training once per cycle.
-        \item Jobs alternate phases across the two GPU pools.
-        \item The paper proves round-robin maximizes utilization for non-overloaded groups.
-        \item Simple simulation of one cycle is enough for SLO checks.
-    \end{itemize}
-\end{columns}
-\end{frame}
+\vspace{0.04cm}
+{\small
+\begin{columns}[T,onlytextwidth]
+    \column{0.48\linewidth}
+    \textbf{Round-robin:} each job runs \textit{exactly one rollout and one training}
+    phase per meta-iteration. %; jobs alternate across GPU pools.
 
-\begin{frame}{Handling Long-Tail Rollouts}
-\begin{columns}[c,onlytextwidth]
-    \column{0.54\linewidth}
-    \includegraphics[width=\linewidth]{pic/figures/migration.pdf}
-    \column{0.42\linewidth}
-    \begin{itemize}
-        \item Rollout response lengths are long-tailed.
-        \item A few unfinished requests can hold many GPUs.
-        \item \weave{} migrates remaining long-tail responses to a small GPU subset.
-        \item Freed GPUs can start the next job's rollout early.
-    \end{itemize}
-    \vspace{0.3em}
-    \takeaway{Migration turns tail slack back into useful work.}
-\end{columns}
-\end{frame}
+    \vspace{0.12cm}
+    \textbf{Provably optimal:} for non-overloaded groups, round-robin minimizes bubbles.
 
-\begin{frame}{Making Fine-Grained Switching Practical}
-\begin{columns}[c,onlytextwidth]
-    \column{0.47\linewidth}
-    \includegraphics[width=\linewidth]{pic/figures/cold_warm_times.pdf}
+    \column{0.48\linewidth}
+    \textbf{Fast simulation \& placement SLO check:} simple enough to simulate
+    for the inter-group's' placement evaluation: the simulated
+    cycle tells whether every job in the group remains within its SLO.
+\end{columns}
+}
+
+\vspace{0.40cm}
+\begin{columns}[T,onlytextwidth]
     \column{0.49\linewidth}
-    \begin{itemize}
-        \item Cold starts can erase the gains from co-scheduling.
-        \item \weave{} keeps model and optimizer state resident in host DRAM.
-        \item Warm starts reduce switching latency by up to $71.5\times$.
-        \item Group size is limited by node memory residency.
-    \end{itemize}
-    \vspace{0.3em}
-    \takeaway{Fast context switching is a requirement, not an optimization detail.}
+    \vspace{0.45cm}
+    \includegraphics[width=\linewidth,height=0.39\textheight,keepaspectratio]{pic/figures/case1.pdf}
+    % {\scriptsize\textbf{Case 1:} balanced phases fill most dependency bubbles.}
+    \column{0.49\linewidth}
+    \includegraphics[width=\linewidth,height=0.35\textheight,keepaspectratio]{pic/figures/case3.pdf}
+    % {\scriptsize\textbf{Case 3:} round-robin still exposes the residual skew.}
 \end{columns}
+{\centering\footnotesize \textcolor{hkustblue}{Figure 2:} Examples of round-robin schedule in direct-packed and rollout-scaled groups.\par}
 \end{frame}
 
-\begin{frame}{Avoiding a New Bubble: Model Synchronization}
+\begin{frame}{Handling Runtime Stochasticity and Skewness Bubbles}
+\vspace{0.06cm}
+{\small
+\begin{itemize}
+    \small
+    \setlength{\itemsep}{0.18em}
+    \item \textbf{Admission is conservative:} use max tokens and per-token latency
+    to upper-bound phase time before placing a job into an existing group.
+    \item \textbf{Runtime is long-tailed:} most rollout requests in the batch finish early; a
+    few stragglers create \textbf{skewness bubbles}, wasting rollout GPUs and delaying training GPUs.
+    \item \textbf{Repair at runtime:} migrate remaining tails to a small GPU
+    subset, then launch the next job's rollout on freed GPUs.
+\end{itemize}
+}
+
+\vspace{0.08cm}
+\begin{columns}[T,onlytextwidth]
+    \column{0.49\linewidth}
+    \includegraphics[width=\linewidth,trim=0 121 0 0,clip]{pic/figures/migration.pdf}
+    {\footnotesize\textbf{Before:} long-tails leave rollout GPUs fragmented.}
+    \column{0.49\linewidth}
+    \includegraphics[width=\linewidth,trim=0 0 0 119,clip]{pic/figures/migration.pdf}
+    {\footnotesize\textbf{After:} migration frees GPUs for the next rollout.}
+\end{columns}
+
+\vspace{0.10cm}
+\centering\takeaway{Migration turns tail slack back into useful work.}
+\end{frame}
+
+\begin{frame}{Avoiding a New Bubble: Topology-aware Model Synchronization}
 \begin{columns}[c,onlytextwidth]
     \column{0.55\linewidth}
     \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{pic/figures/disagg_model_update.pdf}
     \column{0.41\linewidth}
+    {\normalsize
     \begin{itemize}
-        \item Training updates must reach rollout workers every iteration.
-        \item Cross-cluster bandwidth is slower than intra-cluster fabric.
+        \normalsize
+        \setlength{\itemsep}{0.15em}
+        \item New weights updated by training must reach rollout workers every iteration.
+        \item Cross-cluster bandwidth is significantly slower than intra-cluster fabric.
         \item \weave{} sends one copy across clusters, then broadcasts locally.
-        \item This keeps synchronization from dominating the schedule.
+        % \item This keeps synchronization from dominating the schedule.
     \end{itemize}
+    }
 \end{columns}
 \end{frame}
 
 \begin{frame}{System Architecture}
-\begin{columns}[c,onlytextwidth]
-    \column{0.62\linewidth}
-    \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{pic/figures/sys_overview.pdf}
-    \column{0.34\linewidth}
+\begin{columns}[T,onlytextwidth]
+    \column{0.50\linewidth}
+    \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{pic/figures/sys_overview.pdf}
+    \column{0.46\linewidth}
+    {\normalsize
     \begin{itemize}
-        \item Global scheduler places jobs into groups.
-        \item Group scheduler runs phase-level orchestration.
-        \item Runtime exposes rollout, train, sync, and migration controls.
-        \item Cross-cluster sync keeps rollout weights fresh.
+        \normalsize
+        \setlength{\itemsep}{0.25em}
+        \item The \textbf{inter-group scheduler} admits jobs into co-exec groups.
+        \item The \textbf{intra-group scheduler} runs phase-level round-robin orchestration.
+        \item Runtime hooks expose rollout, train, sync, and long-tail migration controls.
+        \item \textbf{Topology-aware sync} keeps rollout weights fresh.
     \end{itemize}
+    }
 \end{columns}
 \end{frame}
 
+\begin{frame}{Evaluation: Inter-Group Scheduler Optimality}
+\begingroup
+\setbeamerfont{block title}{size=\normalsize}
+\setbeamerfont{block body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\begin{columns}[T,onlytextwidth]
+    \column{0.50\linewidth}
+    \centering
+    \includegraphics[width=0.74\linewidth,trim=0 10 0 30,clip]{pic/figures/ablation_type.pdf}
+
+    \vspace{0.02cm}
+    \includegraphics[width=0.74\linewidth,trim=0 10 0 30,clip]{pic/figures/ablation_slo.pdf}
+
+    \vspace{0.02cm}
+    \includegraphics[width=0.74\linewidth,trim=0 10 0 30,clip]{pic/figures/ablation_grp_size.pdf}
+
+    \column{0.46\linewidth}
+    \begin{block}{Setting}
+    \begin{itemize}
+        \normalsize
+        \setlength{\itemsep}{0.15em}
+        \item 300-job Microsoft Philly trace.
+        \item Synthetic RL post-training profiles.
+        \item Vary workload mix, SLO, group size.
+    \end{itemize}
+    \end{block}
+    \begin{block}{Baselines}
+    \begin{itemize}
+        \normalsize
+        \setlength{\itemsep}{0.15em}
+        \item Offline optimal.
+        \item Random placement.
+        \item Greedy (Most-Idle).
+    \end{itemize}
+    \end{block}
+    {\normalsize\textcolor{hkustblue}{\bfseries Near-optimal cost while maintaining 100\% SLO attainment.}}
+\end{columns}
+\endgroup
+\end{frame}
+
+\begin{frame}{Evaluation: Runtime Optimization Ablations}
+\begingroup
+\setbeamerfont{block title}{size=\normalsize}
+\setbeamerfont{block body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\begin{columns}[T,onlytextwidth]
+    \column{0.56\linewidth}
+    \includegraphics[width=\linewidth]{pic/figures/comm_opt.pdf}
+    \vspace{0.10cm}
+
+    \includegraphics[width=\linewidth]{pic/figures/eval_migration.pdf}
+
+    \column{0.40\linewidth}
+    \begin{block}{Topology-aware sync}
+    \begin{itemize}
+        \normalsize
+        \setlength{\itemsep}{0.15em}
+        \item Send one copy across clusters.
+        \item Broadcast locally inside rollout cluster.
+        \item Up to $8.33\times$ faster update.
+    \end{itemize}
+    \end{block}
+    \begin{block}{Long-tail migration}
+    \begin{itemize}
+        \normalsize
+        \setlength{\itemsep}{0.15em}
+        \item Consolidate rollout stragglers.
+        \item Start the next rollout early.
+        \item $1.06$--$1.28\times$ throughput gain.
+    \end{itemize}
+    \end{block}
+\end{columns}
+\endgroup
+\end{frame}
+
 \begin{frame}{Evaluation: Does Co-Scheduling Pay Off?}
+\begingroup
+\setbeamerfont{block title}{size=\normalsize}
+\setbeamerfont{block body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
 \begin{columns}[c,onlytextwidth]
     \column{0.54\linewidth}
     \includegraphics[width=\linewidth, trim=0 10 0 30, clip]{pic/figures/wild_time_cost.pdf}
     \column{0.42\linewidth}
     \begin{block}{Production-scale trace replay}
     \begin{itemize}
+        \normalsize
+        \setlength{\itemsep}{0.15em}
         \item 328 H20 GPUs for rollout.
         \item 328 H800 GPUs for training.
         \item Two-week production workload.
@@ -421,15 +593,18 @@ Group = jobs + rollout resources + training resources + cached actor state
     \end{block}
     \begin{block}{Headline results}
     \begin{itemize}
-        \item $1.84\times$ lower cost than Solo-D.
-        \item $1.38\times$ lower cost than veRL.
+        \normalsize
+        \setlength{\itemsep}{0.15em}
+        \item $1.84\times$ lower cost than solo disaggregation.
+        \item $1.38\times$ lower cost than colocated deployment (veRL).
         \item 100\% SLO attainment.
     \end{itemize}
     \end{block}
 \end{columns}
+\endgroup
 \end{frame}
 
-\begin{frame}{What To Remember}
+\begin{frame}{Takeaways}
 \begin{enumerate}
     \item Disaggregating rollout and training matches hardware to phase behavior, but synchronous on-policy RL creates dependency bubbles.
     \item \weave{} reclaims those bubbles by grouping jobs and alternating their phases with a round-robin intra-group scheduler.
@@ -437,7 +612,7 @@ Group = jobs + rollout resources + training resources + cached actor state
 \end{enumerate}
 \vspace{0.8em}
 \begin{center}
-\takeaway{\weave{} is a cluster scheduler for making disaggregated RL post-training economical.}
+\takeaway{\weave{} is the first cluster scheduler for making disaggregated RL post-training economical.}
 \end{center}
 \end{frame}
 
@@ -449,7 +624,44 @@ Group = jobs + rollout resources + training resources + cached actor state
 {\Large Questions?}
 
 \vspace{1.0em}
-{\small Paper: \href{https://cse.hkust.edu.hk/~weiwa/papers/weave-osdi26.pdf}{cse.hkust.edu.hk/\textasciitilde weiwa/papers/weave-osdi26.pdf}}
+{\small Paper: \href{https://www.usenix.org/conference/osdi26/presentation/wu-tianyuan}{https://www.usenix.org/conference/osdi26/presentation/wu-tianyuan}}
+\end{center}
+\end{frame}
+
+\begin{frame}{Backup: Microbenchmarks}
+\vspace{-0.02cm}
+\begin{columns}[T,onlytextwidth]
+    \column{0.49\linewidth}
+    \includegraphics[width=\linewidth,height=0.38\textheight,keepaspectratio]{pic/figures/case1-new.pdf}
+    \column{0.49\linewidth}
+    \includegraphics[width=\linewidth,height=0.38\textheight,keepaspectratio]{pic/figures/case4-new.pdf}
+\end{columns}
+\vspace{0.02cm}
+\begin{center}
+\includegraphics[width=0.56\linewidth,height=0.38\textheight,keepaspectratio]{pic/figures/case5-new.pdf}
+\end{center}
+\end{frame}
+
+\begin{frame}{Backup: Migration Accuracy}
+\vspace{0.02cm}
+\begin{columns}[T,onlytextwidth]
+    \column{0.48\linewidth}
+    \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{pic/figures/migration_scores_7B.pdf}
+    \column{0.48\linewidth}
+    \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{pic/figures/migration_scores_14B.pdf}
+\end{columns}
+\vspace{0.04cm}
+\begin{center}
+\includegraphics[width=0.48\linewidth,height=0.30\textheight,keepaspectratio]{pic/figures/migration_scores_32B.pdf}
+\end{center}
+\end{frame}
+
+\begin{frame}{Backup: Dynamic Workloads}
+\begin{center}
+\includegraphics[width=0.80\linewidth,height=0.30\textheight,keepaspectratio]{pic/figures/wild_mixed_results_normalized_cost.pdf}
+
+\vspace{0.12cm}
+\includegraphics[width=0.80\linewidth,height=0.30\textheight,keepaspectratio]{pic/figures/wild_mixed_results_cluster_utilization.pdf}
 \end{center}
 \end{frame}
 
