@@ -11,6 +11,7 @@
 \usepackage{graphicx}
 \usepackage{tikz}
 \usepackage{HKUSTstyle}
+\usepackage{subcaption}
 
 \usefonttheme{serif}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric}
@@ -48,7 +49,7 @@
     \end{beamercolorbox}
 
     \vspace{0.35cm}
-    {\scriptsize
+    {\small
     Tianyuan Wu$^\dagger$, Lunxi Cao$^\dagger$, Yining Wei$^\ddagger$, Wei Gao$^\dagger$, Yuheng Zhao$^\dagger$,\\
     Dakai An$^\dagger$, Shaopan Xiong$^\S$, Zhiqiang Lv$^\S$, Ju Huang$^\S$, Siran Yang$^\S$,\\
     Yinghao Yu$^\S$, Jiamang Wang$^\S$, Lin Qu$^\S$, Wei Wang$^\dagger$}
@@ -61,7 +62,7 @@
 
     \vspace{0.55cm}
     \begin{tabular}{ccc}
-        \includegraphics[height=0.78cm,keepaspectratio]{pic/UST.png} &
+        \includegraphics[height=0.82cm,keepaspectratio]{pic/UST.png} &
         \includegraphics[height=0.73cm,keepaspectratio]{pic/uiuc_block_i.png} &
         \includegraphics[height=0.62cm,keepaspectratio]{pic/alibaba_logo.png}
     \end{tabular}
@@ -179,7 +180,7 @@
     \begin{itemize}
         \footnotesize
         \item Compute-heavy training fits H800s.
-        \item serving-like, bandwidth-heavy rollout does NOT.
+        \item Serving-like, mem bound rollout does NOT.
         \item Result: expensive H800s spend long periods on the wrong workload.
     \end{itemize}
     }
@@ -233,7 +234,53 @@
 \end{columns}
 \end{frame}
 
-\begin{frame}{\weave's Key Insight: Co-Execution Groups}
+\begin{frame}{Challenges}
+    \begin{columns}[T,onlytextwidth]
+    \column{0.31\linewidth}
+    \begin{block}{Workload Heterogeneity \& Intractable Scheduling}
+    \footnotesize
+    \textcolor{hkustblue}{\textbullet}\quad A bad job placement will slowdown the entire group, while finding the optimal is NP-hard.\\
+    \textcolor{hkustblue}{\textbullet}\quad Deciding the phase execution order is also intractable, 
+    \end{block}
+    \column{0.31\linewidth}
+    \begin{block}{Stochastic Runtime \& Skewness Bubbles}
+    \footnotesize
+    \textcolor{hkustblue}{\textbullet}\quad RL phase durations are unpredictable and decided by the longest rollout response.\\
+    \textcolor{hkustblue}{\textbullet}\quad Long-tail rollout distribution leads to skewness bubbles.
+    \end{block}
+    \column{0.31\linewidth}
+    \begin{block}{Context Switching \& Memory Residency}
+    \footnotesize
+    \textcolor{hkustblue}{\textbullet}\quad Cold start with model loading and control plane (e.g., NCCL) initialization is extremely slow.\\
+    \textcolor{hkustblue}{\textbullet}\quad Warm start with cached states requires more host memory.
+    \end{block}
+\end{columns}
+\vspace{0.2cm}
+\begin{figure}
+    \centering
+    % First row: 2 minipages
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{pic/figures/bad_schedule.pdf}
+        \vspace{-5mm}
+        % \subcaption{Bad placement: two rollout-heavy tasks}
+        \label{fig:microbench_1}
+    \end{minipage}
+    % \hfill
+    \begin{minipage}[t]{0.5\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{pic/figures/cold_warm_times.pdf}
+        \vspace{-5mm}
+        % \subcaption{Context switching overhead.}
+        \label{fig:microbench_2}
+    \end{minipage}
+    \caption{\footnotesize \textbf{Left}: A bad placement with two rollout-heavy tasks; \textbf{Right}: Context switching overhead.}
+    \label{fig:microbenchmarks}
+\end{figure}
+
+\end{frame}
+
+\begin{frame}{\weave's Key Abstraction: Co-Execution Groups}
 \begin{columns}[T,onlytextwidth]
     \column{0.49\linewidth}
     \begin{block}{Single job view}
@@ -253,17 +300,18 @@ Group = jobs + rollout resources + training resources + cached actor state
 \takeaway{A group is the unit where one job's bubble is consumed by another job.}
 \end{frame}
 
-\begin{frame}{System Architecture}
+\begin{frame}{Preliminary: What Makes a Good Group?}
 \begin{columns}[c,onlytextwidth]
-    \column{0.62\linewidth}
-    \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{pic/figures/sys_overview.pdf}
-    \column{0.34\linewidth}
+    \column{0.58\linewidth}
+    \includegraphics[width=\linewidth]{pic/figures/cluster_status.pdf}
+    \column{0.38\linewidth}
     \begin{itemize}
-        \item Global scheduler places jobs into groups.
-        \item Group scheduler runs phase-level orchestration.
-        \item Runtime exposes rollout, train, sync, and migration controls.
-        \item Cross-cluster sync keeps rollout weights fresh.
+        \item Under-utilized groups still have usable bubbles.
+        \item Full groups are saturated: no free bubble capacity remains.
+        \item Overloaded groups would force waiting and may violate job SLOs.
     \end{itemize}
+    \vspace{0.3em}
+    \takeaway{\weave{} only inserts jobs where bubbles can absorb them.}
 \end{columns}
 \end{frame}
 
@@ -283,20 +331,7 @@ Group = jobs + rollout resources + training resources + cached actor state
 \end{columns}
 \end{frame}
 
-\begin{frame}{What Makes a Good Group?}
-\begin{columns}[c,onlytextwidth]
-    \column{0.58\linewidth}
-    \includegraphics[width=\linewidth]{pic/figures/cluster_status.pdf}
-    \column{0.38\linewidth}
-    \begin{itemize}
-        \item Under-utilized groups still have usable bubbles.
-        \item Full groups are saturated: no free bubble capacity remains.
-        \item Overloaded groups would force waiting and violate SLOs.
-    \end{itemize}
-    \vspace{0.3em}
-    \takeaway{\weave{} only inserts jobs where bubbles can absorb them.}
-\end{columns}
-\end{frame}
+
 
 \begin{frame}{Intra-Group Scheduler: Round-Robin Meta-Iterations}
 \begin{columns}[c,onlytextwidth]
@@ -354,6 +389,20 @@ Group = jobs + rollout resources + training resources + cached actor state
         \item Cross-cluster bandwidth is slower than intra-cluster fabric.
         \item \weave{} sends one copy across clusters, then broadcasts locally.
         \item This keeps synchronization from dominating the schedule.
+    \end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{System Architecture}
+\begin{columns}[c,onlytextwidth]
+    \column{0.62\linewidth}
+    \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{pic/figures/sys_overview.pdf}
+    \column{0.34\linewidth}
+    \begin{itemize}
+        \item Global scheduler places jobs into groups.
+        \item Group scheduler runs phase-level orchestration.
+        \item Runtime exposes rollout, train, sync, and migration controls.
+        \item Cross-cluster sync keeps rollout weights fresh.
     \end{itemize}
 \end{columns}
 \end{frame}
